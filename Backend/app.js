@@ -10,7 +10,9 @@ if (process.env.NODE_ENV !== 'production') {
   const envValidation = validateEnvironment();
   // 개발 환경에서는 경고만 표시하고 계속 진행
   if (!envValidation.valid) {
-    console.warn('⚠️  일부 환경 변수가 설정되지 않았습니다. 일부 기능이 작동하지 않을 수 있습니다.\n');
+    console.warn(
+      '⚠️  일부 환경 변수가 설정되지 않았습니다. 일부 기능이 작동하지 않을 수 있습니다.\n',
+    );
   }
 }
 
@@ -26,9 +28,9 @@ const requiredFirebaseVars = [
   'FIREBASE_CLIENT_EMAIL',
   'FIREBASE_CLIENT_ID',
   'FIREBASE_CLIENT_X509_CERT_URL',
-  'FIREBASE_DATABASE_URL'
+  'FIREBASE_DATABASE_URL',
 ];
-const missingFirebase = requiredFirebaseVars.filter(k => !process.env[k]);
+const missingFirebase = requiredFirebaseVars.filter((k) => !process.env[k]);
 if (missingFirebase.length) {
   console.warn('[Firebase] Missing env vars:', missingFirebase.join(', '));
 }
@@ -47,7 +49,8 @@ const setNoCacheHeaders = (res) => {
   res.set('Surrogate-Control', 'no-store');
 };
 
-const isHttpUrl = (value) => typeof value === 'string' && /^https?:\/\//i.test(value);
+const isHttpUrl = (value) =>
+  typeof value === 'string' && /^https?:\/\//i.test(value);
 
 const resolveAppRedirectUri = (envValue, fallbackPath) => {
   const trimmed = (envValue || '').trim();
@@ -72,9 +75,9 @@ const corsOptions = {
       const allowedOriginsEnv = process.env.ALLOWED_RETURN_ORIGINS || '';
       const allowedOrigins = allowedOriginsEnv
         .split(',')
-        .map(o => o.trim())
-        .filter(o => o.startsWith('http://') || o.startsWith('https://'));
-      
+        .map((o) => o.trim())
+        .filter((o) => o.startsWith('http://') || o.startsWith('https://'));
+
       if (!origin || allowedOrigins.indexOf(origin) !== -1) {
         callback(null, true);
       } else {
@@ -109,7 +112,8 @@ app.use('/api/auth', require('./routes/authRoutes')); // 서버 주도 OAuth
 
 // Expo 및 웹 인증 흐름을 위한 Spotify OAuth 리디렉션 페이지
 app.get('/spotify-callback', (req, res) => {
-  const fallbackUri = process.env.SPOTIFY_APP_REDIRECT || 'stonetify://spotify-callback';
+  const fallbackUri =
+    process.env.SPOTIFY_APP_REDIRECT || 'stonetify://spotify-callback';
   const fallbackJson = JSON.stringify(fallbackUri);
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -219,10 +223,17 @@ app.get('/spotify-callback', (req, res) => {
 
 // Kakao OAuth 콜백 페이지
 app.get(['/kakao-callback', '/auth/kakao/callback'], (req, res) => {
-  const fallbackUri = resolveAppRedirectUri(process.env.KAKAO_APP_REDIRECT_URI, 'kakao-callback');
+  const fallbackUri = resolveAppRedirectUri(
+    process.env.KAKAO_APP_REDIRECT_URI,
+    'kakao-callback',
+  );
   const fallbackJson = JSON.stringify(fallbackUri);
   const fallbackIsHttp = fallbackUri ? isHttpUrl(fallbackUri) : false;
-  const webFrontendUrl = (process.env.WEB_FRONTEND_URL || process.env.FRONTEND_URL || '').trim();
+  const webFrontendUrl = (
+    process.env.WEB_FRONTEND_URL ||
+    process.env.FRONTEND_URL ||
+    ''
+  ).trim();
   const webFrontendJson = JSON.stringify(webFrontendUrl);
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -363,10 +374,17 @@ app.get(['/kakao-callback', '/auth/kakao/callback'], (req, res) => {
 
 // Naver OAuth 콜백 페이지
 app.get(['/naver-callback', '/auth/naver/callback'], (req, res) => {
-  const fallbackUri = resolveAppRedirectUri(process.env.NAVER_APP_REDIRECT_URI, 'naver-callback');
+  const fallbackUri = resolveAppRedirectUri(
+    process.env.NAVER_APP_REDIRECT_URI,
+    'naver-callback',
+  );
   const fallbackJson = JSON.stringify(fallbackUri);
   const fallbackIsHttp = fallbackUri ? isHttpUrl(fallbackUri) : false;
-  const webFrontendUrl = (process.env.WEB_FRONTEND_URL || process.env.FRONTEND_URL || '').trim();
+  const webFrontendUrl = (
+    process.env.WEB_FRONTEND_URL ||
+    process.env.FRONTEND_URL ||
+    ''
+  ).trim();
   const webFrontendJson = JSON.stringify(webFrontendUrl);
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -521,21 +539,33 @@ const HTTPS_PORT = process.env.HTTPS_PORT || 5443;
 // 포트 바인딩 오류 핸들러
 const handleServerError = (error, serverType, port) => {
   if (error.code === 'EADDRINUSE') {
-    console.error(`╔══════════════════════════════════════════════════════════════╗`);
-    console.error(`║           ❌ ${serverType} 서버 시작 실패 ❌                 ║`);
-    console.error(`╚══════════════════════════════════════════════════════════════╝`);
+    console.error(
+      `╔══════════════════════════════════════════════════════════════╗`,
+    );
+    console.error(
+      `║           ❌ ${serverType} 서버 시작 실패 ❌                 ║`,
+    );
+    console.error(
+      `╚══════════════════════════════════════════════════════════════╝`,
+    );
     console.error('');
     console.error(`포트 ${port}이(가) 이미 사용 중입니다.`);
     console.error('');
     console.error('해결 방법:');
     console.error(`  1. 포트 ${port}을(를) 사용 중인 프로세스를 종료하세요`);
-    console.error(`  2. .env 파일에서 다른 포트를 설정하세요 (PORT=${port + 1})`);
+    console.error(
+      `  2. .env 파일에서 다른 포트를 설정하세요 (PORT=${port + 1})`,
+    );
     console.error('  3. 서버를 재시작하세요');
     console.error('');
-    console.error(`╚══════════════════════════════════════════════════════════════╝`);
+    console.error(
+      `╚══════════════════════════════════════════════════════════════╝`,
+    );
     process.exit(1);
   } else if (error.code === 'EACCES') {
-    console.error(`❌ 포트 ${port}에 바인딩할 권한이 없습니다. 관리자 권한으로 실행하세요.`);
+    console.error(
+      `❌ 포트 ${port}에 바인딩할 권한이 없습니다. 관리자 권한으로 실행하세요.`,
+    );
     process.exit(1);
   } else {
     console.error(`❌ ${serverType} 서버 오류:`, error.message);
@@ -557,19 +587,29 @@ if (process.env.NODE_ENV !== 'production') {
   try {
     // 간단한 자체 서명 인증서 생성 (실제로는 openssl 등을 사용해야 함)
     const httpsOptions = {
-      key: process.env.SSL_KEY_PATH ? fs.readFileSync(process.env.SSL_KEY_PATH) : null,
-      cert: process.env.SSL_CERT_PATH ? fs.readFileSync(process.env.SSL_CERT_PATH) : null,
+      key: process.env.SSL_KEY_PATH
+        ? fs.readFileSync(process.env.SSL_KEY_PATH)
+        : null,
+      cert: process.env.SSL_CERT_PATH
+        ? fs.readFileSync(process.env.SSL_CERT_PATH)
+        : null,
     };
 
     if (httpsOptions.key && httpsOptions.cert) {
-      const httpsServer = https.createServer(httpsOptions, app).listen(HTTPS_PORT, () => {
-        console.log(`✅ HTTPS Server started on port ${HTTPS_PORT}`);
-        console.log(`   URL: https://localhost:${HTTPS_PORT}`);
-      });
-      httpsServer.on('error', (error) => handleServerError(error, 'HTTPS', HTTPS_PORT));
+      const httpsServer = https
+        .createServer(httpsOptions, app)
+        .listen(HTTPS_PORT, () => {
+          console.log(`✅ HTTPS Server started on port ${HTTPS_PORT}`);
+          console.log(`   URL: https://localhost:${HTTPS_PORT}`);
+        });
+      httpsServer.on('error', (error) =>
+        handleServerError(error, 'HTTPS', HTTPS_PORT),
+      );
     } else {
       console.log('⚠️  SSL certificates not found. Running HTTP only.');
-      console.log('   To enable HTTPS, set SSL_KEY_PATH and SSL_CERT_PATH in .env file');
+      console.log(
+        '   To enable HTTPS, set SSL_KEY_PATH and SSL_CERT_PATH in .env file',
+      );
     }
   } catch (error) {
     console.log('⚠️  HTTPS setup failed:', error.message);
@@ -580,5 +620,7 @@ if (process.env.NODE_ENV !== 'production') {
   const productionServer = app.listen(PORT, () => {
     console.log(`✅ Production server started on port ${PORT}`);
   });
-  productionServer.on('error', (error) => handleServerError(error, 'Production', PORT));
+  productionServer.on('error', (error) =>
+    handleServerError(error, 'Production', PORT),
+  );
 }
